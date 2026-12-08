@@ -40,7 +40,7 @@ RUN npm --workspace @geibee/feedback-contracts run build \
   && npm --workspace @geibee/feedback-redmine-gateway run build \
   && npm --workspace @geibee/redmine-gateway-reference run build
 
-FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:1b90ca047c3a1046ad3527998c747c25b6a88dde91ba8c71b98669d5813aaa21
+FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
 ARG VERSION=dev
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="Feedback Redmine gateway" \

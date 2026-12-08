@@ -26,16 +26,20 @@ for dockerfile in apps/feedback-redmine-gateway-reference/Dockerfile apps/feedba
     fail "$dockerfile のNode build stageがdigest固定BUILDPLATFORMではありません"
   [[ "$(grep -c '^FROM ' "$dockerfile")" == "2" ]] || fail "$dockerfile のstage境界が不正です"
 done
-# zlib修正版を含まない旧digestへのrollbackをgateway／service双方で拒否する。
-# CVE-2026-76844／CVE-2026-85091: Debian 13修正版は1:1.3.dfsg+really1.3.1-1+deb13u1。
-vulnerable_runtime_digest=ec2313763dd43931543bd03830466e0c409ce73a487e8d46f10db72d3b816c1c
+# 修正版を含まない旧digestへのrollbackをgateway／service双方で拒否する。
+vulnerable_runtime_digests=(
+  ec2313763dd43931543bd03830466e0c409ce73a487e8d46f10db72d3b816c1c # zlib: CVE-2026-76844／CVE-2026-85091
+  1b90ca047c3a1046ad3527998c747c25b6a88dde91ba8c71b98669d5813aaa21 # OpenSSL: CVE-2026-107494／CVE-2026-124709、zstd: CVE-2026-124851
+)
 gateway_runtime=$(grep '^FROM gcr.io/distroless/' apps/feedback-redmine-gateway-reference/Dockerfile || true)
 for dockerfile in apps/feedback-redmine-gateway-reference/Dockerfile apps/feedback-service-runtime/Dockerfile; do
   grep -Eq '^FROM gcr\.io/distroless/nodejs22-debian13:nonroot@sha256:[a-f0-9]{64}$' "$dockerfile" || \
     fail "$dockerfile のruntime imageがdigest固定distrolessではありません"
-  if grep -Fq "@sha256:$vulnerable_runtime_digest" "$dockerfile"; then
-    fail "$dockerfile が脆弱なzlibを含む旧runtime digestへ戻っています"
-  fi
+  for digest in "${vulnerable_runtime_digests[@]}"; do
+    if grep -Fq "@sha256:$digest" "$dockerfile"; then
+      fail "$dockerfile が脆弱性を含む旧runtime digestへ戻っています: $digest"
+    fi
+  done
   [[ "$(grep '^FROM gcr.io/distroless/' "$dockerfile")" == "$gateway_runtime" ]] || \
     fail "gatewayとserviceのruntime imageが一致しません"
   grep -Fxq 'USER nonroot' "$dockerfile" || fail "$dockerfile がnon-rootではありません"

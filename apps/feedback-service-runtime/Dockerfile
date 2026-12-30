@@ -50,7 +50,7 @@ RUN npm --workspace @geibee/feedback-contracts run build \
  && npm --workspace @geibee/feedback-service run build \
  && npm --workspace @geibee/feedback-service-runtime run build
 
-FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
+FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
 ARG VERSION=dev
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="Feedback Service runtime" \
